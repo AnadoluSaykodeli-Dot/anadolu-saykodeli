@@ -2,6 +2,40 @@
 // Kapak varyantları: python tools/optimize_covers.py images/yeni-proje.png
 window.projects = [
   {
+    id: "kilimalemi",
+    title: "Kilim Âlemi",
+
+    type: "studio",
+    status: "released",
+
+    genre: "3d",
+    year: 2026,
+    catalogNumber: "KA-005",
+
+    cover: "images/kilimalemi.png",
+
+    delivery: "web",
+    playable: true,
+    url: "games/kilimalemi/",
+
+    input: "keyboard-mouse",
+
+    description:
+      "Anadolu kilimlerinin desenleri arasında serbestçe dolaşabileceğin bir 3D ortam.",
+
+    details:
+      "Burada bir görev ya da bitiş çizgisi yok. Kendi rotanı çiz, motiflere yakından bak ve uzaklaştıkça manzaranın nasıl değiştiğini izle.",
+
+    notes:
+      "PSX görünümünü açıp kapatarak aynı ortamı iki farklı şekilde görebilirsin.",
+
+    controls: [
+      "WASD — Hareket",
+      "Fare — Etrafa bak",
+      "Esc — Ayarlar"
+    ]
+  },
+  {
     id: "istanbulparking",
     title: "İstanbul Parking",
     type: "game",
