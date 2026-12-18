@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const C = window.Catalog;
+  const homeTitle = document.title;
   const projects = Array.isArray(window.projects) ? window.projects : [];
   const $ = id => document.getElementById(id);
   let route = { page: '' };
@@ -30,7 +31,6 @@
       picture.append(source);
     }
     const img = document.createElement('img');
-    img.src = project.cover || 'images/record.svg';
     img.alt = project.title + ' plak kapağı';
     img.width = 960;
     img.height = 960;
@@ -38,6 +38,8 @@
     img.decoding = 'async';
     if (eager) img.fetchPriority = 'high';
     picture.append(img);
+    // Attach the <source> before setting the PNG fallback to avoid a second download.
+    img.src = project.cover || 'images/record.svg';
     return picture;
   }
   function tags(target, values) {
@@ -58,14 +60,14 @@
     const meta = el('div', 'card-tags');
     [C.formatLabel(project), C.genreLabel(project.genre)].filter(Boolean).forEach(value => meta.append(el('span', '', value)));
     if (C.statusOf(project) === 'demo') meta.append(el('span', 'status', 'DEMO'));
-    link.append(art, serial, el('h3', '', project.title), meta);
-    const bottom = el('div', 'card-bottom');
-    bottom.append(el('span', '', durationLabel(project) || (C.typeOf(project) === 'studio' ? 'Stüdyodan' : 'Bağımsız proje')));
-    const action = el('a', '', project.playable && project.url ? 'OYNA ↗' : 'İNCELE →');
-    action.href = project.playable && project.url ? project.url : detailHref(project);
-    action.setAttribute('aria-label', project.title + (project.playable ? ' oyna' : ' detayları'));
-    bottom.append(action);
-    article.append(link, bottom);
+    link.append(art, serial, el('h3', '', project.title));
+    const playable = project.playable && project.url;
+    const action = el('a', 'card-action', playable ? 'OYNA ↗' : 'İNCELE →');
+    action.href = playable ? project.url : detailHref(project);
+    action.setAttribute('aria-label', project.title + (playable ? ' oyna' : ' detayları'));
+    const info = el('div', 'card-info');
+    info.append(meta, action);
+    article.append(link, info);
     return article;
   }
   function renderHome() {
@@ -175,8 +177,14 @@
   }
   function navigate() {
     const next = C.parseRoute(location.hash);
-    if (next.page === 'skip') { $('main').focus(); return; }
+    if (next.page === 'skip') {
+      if (!route.page) renderHome();
+      $('main').focus();
+      return;
+    }
     const previous = route;
+    // Do not fetch the featured cover when landing directly on another page.
+    if (next.page === 'home' && !$('featuredCover').hasChildNodes()) renderHome();
     if (next.page === 'projectDetail') {
       const project = projects.find(item => item.id === next.id);
       if (project) renderDetail(project); else next.page = 'notFound';
@@ -187,8 +195,9 @@
       const active = link.dataset.nav === next.page || (next.page === 'projectDetail' && link.dataset.nav === 'projects');
       if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
-    const titles = { home: 'Bağımsız proje rafı', projects: 'Proje rafı', about: 'Hakkımda', contact: 'İletişim', notFound: 'Plak bulunamadı' };
-    document.title = (next.page === 'projectDetail' ? currentProject.title : titles[next.page]) + ' — Anadolu Saykodeli';
+    const titles = { projects: 'Proje rafı', about: 'Hakkımda', contact: 'İletişim', notFound: 'Plak bulunamadı' };
+    const pageTitle = next.page === 'projectDetail' ? currentProject.title : titles[next.page];
+    document.title = next.page === 'home' ? homeTitle : pageTitle + ', Anadolu Saykodeli';
     document.querySelector('meta[name="description"]').content = next.page === 'projectDetail' ? currentProject.description || currentProject.title : 'Anadolu Saykodeli: bağımsız oyunlar, kısa deneyimler ve stüdyo işleri. Bir kapak seç, plağı çevir, oyuna gir.';
     if (previous.page !== next.page || previous.id !== next.id) {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -241,6 +250,5 @@
   });
   $('featuredTitle').tabIndex = -1;
   populateFilters();
-  renderHome();
   navigate();
 })();

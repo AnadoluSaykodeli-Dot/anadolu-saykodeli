@@ -13,6 +13,8 @@ window.projects = [
     catalogNumber: "KA-005",
 
     cover: "images/kilimalemi.png",
+    coverThumb: "images/optimized/kilimalemi-480.webp",
+    coverLarge: "images/optimized/kilimalemi-960.webp",
 
     delivery: "web",
     playable: true,

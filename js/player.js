@@ -7,6 +7,7 @@
   const project = catalog.find((entry) => entry.id === config.projectId);
   const title = project?.title || config.title;
   const player = document.getElementById('player');
+  const toolbar = player.querySelector('.player-toolbar');
   const stage = document.getElementById('player-stage');
   const canvas = document.getElementById('canvas');
   const loader = document.getElementById('loader');
@@ -28,10 +29,32 @@
     link.href = `../../#/proje/${encodeURIComponent(config.projectId)}`;
   });
   const cover = document.getElementById('cover-image');
-  if (project?.coverThumb || project?.cover) {
-    cover.src = new URL(project.coverThumb || project.cover, new URL('../../', location.href)).href;
-  }
   cover.addEventListener('error', () => { cover.hidden = true; });
+
+  // Listen over the canvas so no invisible strip intercepts gameplay.
+  const hideToolbar = () => toolbar.classList.remove('is-visible');
+  function trackToolbar(event) {
+    if (document.pointerLockElement || controlsDialog.open) return;
+    if (event.clientY <= 14) toolbar.classList.add('is-visible');
+    else if (toolbar.classList.contains('is-visible') && event.clientY > toolbar.offsetHeight) hideToolbar();
+  }
+  window.addEventListener('pointermove', trackToolbar, { capture: true, passive: true });
+  window.addEventListener('pointerdown', trackToolbar, { capture: true, passive: true });
+  document.documentElement.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') hideToolbar();
+  });
+  document.addEventListener('pointerlockchange', hideToolbar);
+  window.addEventListener('blur', hideToolbar);
+
+  // Godot consumes Tab on the canvas. Allow Shift+Tab to reach the toolbar.
+  window.addEventListener('keydown', event => {
+    if (event.target !== canvas || event.key !== 'Tab' || !event.shiftKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (document.pointerLockElement) document.exitPointerLock();
+    const lastControl = fullscreenButton.disabled ? document.getElementById('controls-button') : fullscreenButton;
+    lastControl.focus({ preventScroll: true });
+  }, true);
 
   const controls = project?.controls?.length ? project.controls : ['Kontroller oyun içindeki yönergelerde yer alır.'];
   const controlsList = document.getElementById('controls-list');
@@ -42,7 +65,11 @@
   });
   document.getElementById('controls-button').addEventListener('click', () => {
     if (document.pointerLockElement) document.exitPointerLock();
+    hideToolbar();
     controlsDialog.showModal();
+  });
+  controlsDialog.addEventListener('close', () => {
+    if (ready) canvas.focus({ preventScroll: true });
   });
   controlsDialog.addEventListener('click', (event) => {
     if (event.target !== controlsDialog) return;
@@ -79,8 +106,7 @@
     resizeCanvas();
   });
 
-  // Godot policy 0 delegates resizing to this template. Policy 2 would use the
-  // entire window and crop the bottom of the game behind the toolbar.
+  // The toolbar overlays the stage, so revealing it never resizes Godot.
   function resizeCanvas() {
     const bounds = stage.getBoundingClientRect();
     const scale = window.devicePixelRatio || 1;

@@ -4,8 +4,8 @@ Requires Pillow. Run from any directory:
     python tools/optimize_covers.py
     python tools/optimize_covers.py images/new-cover.png
 
-The default set contains the current catalogue. Pass new artwork paths when
-adding a project, then use the 480w and 960w variants in its coverSrcset.
+The default set contains the current catalogue. Use the 480w and 960w
+variants for coverThumb and coverLarge. The 160w version is for the loader.
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ from PIL import Image, ImageOps
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_COVERS = ("dinorun3310", "mothership", "tweft", "istanbulparking")
-WIDTHS = (480, 960)
+DEFAULT_COVERS = ("dinorun3310", "mothership", "tweft", "istanbulparking", "kilimalemi")
+WIDTHS = (160, 480, 960)
 
 
 def optimize(source: Path, output_dir: Path) -> None:
@@ -27,14 +27,14 @@ def optimize(source: Path, output_dir: Path) -> None:
         mode = "RGBA" if "A" in oriented.getbands() or "transparency" in oriented.info else "RGB"
         original = oriented.convert(mode)
 
-    for width in WIDTHS:
+    for target_width in sorted({min(width, original.width) for width in WIDTHS}):
         # Keep the filename's width truthful and avoid enlarging small artwork.
-        target_width = min(width, original.width)
         target_height = round(original.height * target_width / original.width)
         cover = original.resize((target_width, target_height), Image.Resampling.LANCZOS)
         destination = output_dir / f"{source.stem}-{target_width}.webp"
-        # High quality preserves fine cover lettering; exact preserves RGB under alpha.
-        cover.save(destination, "WEBP", quality=90, method=6, exact=True)
+        # Small record labels and the detailed textile benefit from a tighter budget.
+        quality = 78 if target_width <= 160 else 82 if source.stem == "kilimalemi" else 90
+        cover.save(destination, "WEBP", quality=quality, method=6, exact=True)
         print(f"{destination.relative_to(ROOT)}: {target_width}x{target_height}, {destination.stat().st_size:,} bytes")
 
 

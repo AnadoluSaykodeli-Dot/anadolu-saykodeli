@@ -19,22 +19,36 @@ a { color: inherit; }
 :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
 
 .player {
+  position: relative;
+  overflow: hidden;
   height: 100vh;
   height: 100dvh;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   background: #151513;
 }
 
 .player-toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  transform: translateY(-100%);
+  pointer-events: none;
+  transition: transform .16s ease-out;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 12px max(18px, env(safe-area-inset-right)) 12px max(18px, env(safe-area-inset-left));
+  gap: 16px;
+  padding: 6px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
   background: var(--paper);
-  border-bottom: 3px solid var(--olive);
+  border-bottom: 1px solid var(--olive);
 }
 
+.player-toolbar.is-visible,
+.player-toolbar:has(:focus-visible) {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.player-toolbar .eyebrow { display: none; }
+.player-toolbar :is(.back-link, .player-button) { min-height: 36px; padding: 7px 12px; }
 .back-link, .player-button {
   display: inline-flex;
   align-items: center;
@@ -57,9 +71,9 @@ a { color: inherit; }
 .player-button.primary:hover { background: #253419; }
 .player-heading { min-width: 0; flex: 1; }
 .eyebrow { margin: 0 0 5px; color: var(--rust); font: 700 10px/1.2 'Courier New', monospace; letter-spacing: 2px; text-transform: uppercase; }
-.player-heading h1 { font-size: clamp(15px, 2vw, 21px); line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+.player-heading h1 { font-size: 16px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
 .player-actions { display: flex; gap: 8px; }
-.player-stage { position: relative; min-height: 0; min-width: 0; overflow: hidden; }
+.player-stage { position: absolute; inset: 0; overflow: hidden; }
 #canvas { display: block; width: 100%; height: 100%; touch-action: none; background: #000; }
 #canvas:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px; }
 
@@ -132,4 +146,7 @@ a { color: inherit; }
   .record { width: 80px; margin: 0 auto 14px; }
   .loader { padding: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .record { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .record { animation: none; }
+  .player-toolbar { transition: none; }
+}
