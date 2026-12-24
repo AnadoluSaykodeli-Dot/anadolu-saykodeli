@@ -45,7 +45,7 @@ window.projects = [
     format: "45",
     genre: "driving",
     year: 2026,
-    catalogNumber: "AS-004",
+    catalogNumber: "IS-004",
     featured: true,
     cover: "images/istanbulparking.png",
     coverThumb: "images/optimized/istanbulparking-480.webp",
@@ -58,6 +58,28 @@ window.projects = [
     details: "Bu kısa sürüş demosunda hedefin İstanbul’un dar sokaklarında park yeri aramak ve aracını yerine yerleştirmek. Kamerayı yakınlaştırıp uzaklaştırarak çevreni incele, uygun boşluğu bul ve son manevranı yap.",
     notes: "Devam eden bir oyun demosu. Bu sürüm, dar sokaklarda sürüş ve park etme fikrini keşfetmek için rafa bırakıldı.",
     controls: ["WASD — Sürüş", "E / Q — Kamerayı yakınlaştır / uzaklaştır", "Shift — Hızlan", "Space — Park et", "R — Yeniden başlat"]
+
+  },
+  {
+    id: "istanbulharitahane",
+    title: "İstanbul Haritahane",
+    type: "studio",
+    status: "released",
+
+    genre: "Level Editor Tool",
+    year: 2026,
+    catalogNumber: "IS-006",
+    featured: true,
+    cover: "images/istanbulharitahane.png",
+
+    delivery: "web",
+    playable: true,
+    url: "games/istanbulharitahane/",
+    input: "mouse",
+    description: "İstanbul’un dar sokaklarını tasarla.",
+    details: "Kendi seviyeni oluştur, uydu görüntünü referans olarak yükle, kaldırımlara, yollara, binalara karar ver ve seviyeni tasarla.",
+    notes: "Bu programı kullanarak Istanbul Parking için seviye üretimi yapabilirsin, açıklamalar programın içinde, level üretimimi hızlandırmak için bu programı tasarladım.",
+    controls: ["Oyun içinden detaylı bir kurcalama işini görür"]
   },
   {
     id: "tweft",
